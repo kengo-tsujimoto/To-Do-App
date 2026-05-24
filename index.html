@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todoアプリ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .app {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.08);
+      width: 100%;
+      max-width: 560px;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 28px 28px 24px;
+      color: #fff;
+    }
+
+    .header h1 { font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+
+    .stats {
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .85;
+    }
+
+    .input-area {
+      padding: 20px 24px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-area input {
+      flex: 1;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+      font-family: inherit;
+    }
+
+    .input-area input:focus { border-color: #667eea; }
+
+    .input-area input::placeholder { color: #bbb; }
+
+    .btn-add {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity .2s;
+      font-family: inherit;
+    }
+
+    .btn-add:hover { opacity: .85; }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      padding: 14px 24px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .filter-btn {
+      border: 1.5px solid #e0e0e0;
+      background: #fff;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #888;
+      transition: all .2s;
+      font-family: inherit;
+    }
+
+    .filter-btn.active {
+      background: #667eea;
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    .todo-list { min-height: 60px; }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-bottom: 1px solid #f8f8f8;
+      transition: background .15s;
+      animation: fadeIn .2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .todo-item:hover { background: #fafafa; }
+
+    .todo-item:last-child { border-bottom: none; }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #d0d0d0;
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .2s;
+      font-size: 12px;
+    }
+
+    .check-btn:hover { border-color: #667eea; }
+
+    .todo-item.done .check-btn {
+      background: #667eea;
+      border-color: #667eea;
+      color: #fff;
+    }
+
+    .todo-text {
+      flex: 1;
+      font-size: 14px;
+      color: #333;
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .todo-item.done .todo-text {
+      text-decoration: line-through;
+      color: #bbb;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: all .15s;
+      line-height: 1;
+    }
+
+    .delete-btn:hover { color: #e05; background: #fff0f0; }
+
+    .empty {
+      text-align: center;
+      padding: 48px 24px;
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    .empty .icon { font-size: 40px; margin-bottom: 12px; }
+
+    .footer {
+      padding: 14px 24px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      color: #e05;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: background .15s;
+    }
+
+    .btn-clear:hover { background: #fff0f0; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>📝 Todoリスト</h1>
+    <div class="stats" id="stats">0件のタスク</div>
+  </div>
+
+  <div class="input-area">
+    <input type="text" id="newTask" placeholder="新しいタスクを入力..." maxlength="200">
+    <button class="btn-add" onclick="addTask()">追加</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">すべて</button>
+    <button class="filter-btn" data-filter="active" onclick="setFilter('active')">未完了</button>
+    <button class="filter-btn" data-filter="done" onclick="setFilter('done')">完了</button>
+  </div>
+
+  <div class="todo-list" id="todoList"></div>
+
+  <div class="footer">
+    <span id="footerText"></span>
+    <button class="btn-clear" onclick="clearDone()">完了済みを削除</button>
+  </div>
+</div>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('elith_todos') || '[]');
+  let filter = 'all';
+
+  function save() {
+    localStorage.setItem('elith_todos', JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const input = document.getElementById('newTask');
+    const text = input.value.trim();
+    if (!text) return;
+    tasks.unshift({ id: Date.now(), text, done: false });
+    input.value = '';
+    save();
+    render();
+  }
+
+  function toggleTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (t) { t.done = !t.done; save(); render(); }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  function clearDone() {
+    tasks = tasks.filter(t => !t.done);
+    save();
+    render();
+  }
+
+  function setFilter(f) {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === f);
+    });
+    render();
+  }
+
+  function render() {
+    const list = document.getElementById('todoList');
+    const total = tasks.length;
+    const done  = tasks.filter(t => t.done).length;
+    const active = total - done;
+
+    document.getElementById('stats').textContent =
+      `${total}件のタスク（未完了 ${active}件 / 完了 ${done}件）`;
+
+    document.getElementById('footerText').textContent =
+      `未完了 ${active}件`;
+
+    const visible = tasks.filter(t =>
+      filter === 'all'    ? true :
+      filter === 'done'   ? t.done :
+                            !t.done
+    );
+
+    if (visible.length === 0) {
+      list.innerHTML = `<div class="empty">
+        <div class="icon">${filter === 'done' ? '✅' : '🎉'}</div>
+        ${filter === 'done'   ? '完了済みのタスクはありません' :
+          filter === 'active' ? 'すべてのタスクが完了しています！' :
+                                'タスクを追加してみましょう'}
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = visible.map(t => `
+      <div class="todo-item ${t.done ? 'done' : ''}" id="item-${t.id}">
+        <button class="check-btn" onclick="toggleTask(${t.id})" title="完了にする">
+          ${t.done ? '✓' : ''}
+        </button>
+        <span class="todo-text">${escHtml(t.text)}</span>
+        <button class="delete-btn" onclick="deleteTask(${t.id})" title="削除">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.getElementById('newTask').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  render();
+</script>
+</body>
+</html>
